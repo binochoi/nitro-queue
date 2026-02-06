@@ -1,3 +1,4 @@
-export function defineQueue<Body extends unknown>() {
+import type { QueueEndpoint } from './types'
 
+export function defineQueue<Body>(endpoint: QueueEndpoint<Body>) {
 }
