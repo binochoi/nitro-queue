@@ -11,6 +11,6 @@
     "nitro-queue": "link:.."
   },
   "devDependencies": {
-    "nitro": "^3.0.0-beta"
+    "nitro": "3.0.1-alpha.2"
   }
 }
