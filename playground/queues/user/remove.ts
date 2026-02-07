@@ -1,7 +1,7 @@
 import { defineQueue } from 'nitro-queue'
 
 export default defineQueue({
-  run(body, queue) {
+  run(message, queue) {
 
   },
 })
