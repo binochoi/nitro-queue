@@ -1,9 +1,9 @@
+import type { QueueFile } from './scanner'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { dirname, relative } from 'pathe'
-import type { QueueFile } from './scanner'
 
 /**
- * QueueEndpointApi 인터페이스를 포함한 타입 파일 생성
+ * message의 payload 타입 파일 생성
  */
 export async function generateQueueTypes(
   queues: QueueFile[],
@@ -21,15 +21,12 @@ export async function generateQueueTypes(
 function generateTypeContent(
   queues: QueueFile[],
   outputPath: string,
-  queuesDir: string,
+  _queuesDir: string,
 ): string {
   const outputDir = dirname(outputPath)
 
   const lines: string[] = [
-    '// 이 파일은 자동 생성됩니다. 직접 수정하지 마세요.',
-    '// This file is auto-generated. Do not edit manually.',
-    '',
-    'interface QueueEndpointApi {',
+    'type QueueMessageBody = ',
   ]
 
   for (const queue of queues) {
@@ -37,12 +34,9 @@ function generateTypeContent(
     const relativePath = relative(outputDir, queue.filePath)
       .replace(/\.ts$/, '') // 확장자 제거
 
-    lines.push(`  '${queue.name}': typeof import('${relativePath}').default`)
+    lines.push(` | { type: '${queue.name}', payload: typeof import('${relativePath}').default.$payload }`)
   }
-
-  lines.push('}')
-  lines.push('')
-  lines.push('export { QueueEndpointApi }')
+  lines.push('export { QueueMessageBody }')
   lines.push('')
 
   return lines.join('\n')
