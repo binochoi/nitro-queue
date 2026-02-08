@@ -36,7 +36,7 @@ function generateTypeContent(
 
     lines.push(` | { type: '${queue.name}', payload: typeof import('${relativePath}').default.$payload }`)
   }
-  lines.push('export { QueueMessageBody }')
+  lines.push('export type { QueueMessageBody }')
   lines.push('')
 
   return lines.join('\n')
