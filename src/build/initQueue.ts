@@ -1,6 +1,7 @@
 import type { NitroModule } from 'nitro/types'
+import { mkdir, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
-import { join } from 'pathe'
+import { dirname, join } from 'pathe'
 import { scanQueues } from './utils/scanner'
 import { generateQueueTypes } from './utils/typeGenerator'
 
@@ -19,8 +20,8 @@ export function initQueue(): NitroModule {
         await generateQueueTypes(queues, outputPath, queuesDir)
       }
 
-      // virtual 모듈 생성 함수
-      async function generateVirtualHandlers() {
+      // handlers 파일 생성 함수
+      async function generateHandlersFile() {
         const queues = await scanQueues(queuesDir)
 
         // import 문 생성
@@ -33,22 +34,30 @@ export function initQueue(): NitroModule {
           handlerEntries.push(`  '${queue.name}': ${varName}`)
         })
 
-        return `${imports.join('\n')}
+        const content = `${imports.join('\n')}
 
 export const handlers = {
 ${handlerEntries.join(',\n')}
 }`
+
+        // .nitro/server/nitro-queue-handlers.js에 실제 파일 생성
+        const handlersPath = join(nitro.options.rootDir, 'node_modules/.nitro/server/nitro-queue-handlers.js')
+        await mkdir(dirname(handlersPath), { recursive: true })
+        await writeFile(handlersPath, content)
+
+        return handlersPath
       }
 
       // build:before 훅 (prepare, build 시 실행)
       nitro.hooks.hook('build:before', generateTypes)
 
-      // virtual 모듈 등록
-      const virtualContent = await generateVirtualHandlers()
-      nitro.options.virtual['#queue-handlers'] = virtualContent
+      // handlers 파일 생성 및 alias 등록
+      const handlersPath = await generateHandlersFile()
+      nitro.options.alias['#nitro-queue-handlers'] = handlersPath
 
-      // 런타임 플러그인 등록
-      nitro.options.plugins.push(fileURLToPath(new URL('./runtime/plugin', import.meta.url)))
+      // 런타임 플러그인 등록 (src/runtime/plugin.ts를 Nitro가 직접 번들링)
+      const packageRoot = fileURLToPath(new URL('..', import.meta.url))
+      nitro.options.plugins.push(join(packageRoot, 'src/runtime/plugin.ts'))
     },
   }
 }
