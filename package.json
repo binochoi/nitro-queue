@@ -2,7 +2,7 @@
   "name": "nitro-queue",
   "type": "module",
   "private": false,
-  "version": "0.0.2",
+  "version": "0.0.3",
   "description": "Queue module for Nitro",
   "license": "MIT",
   "bin": {
