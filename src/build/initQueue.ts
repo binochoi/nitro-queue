@@ -1,5 +1,4 @@
 import type { NitroModule } from 'nitro/types'
-import { fileURLToPath } from 'node:url'
 import { join } from 'pathe'
 import { scanQueues } from './utils/scanner'
 import { generateQueueTypes } from './utils/typeGenerator'
@@ -19,12 +18,15 @@ export function initQueue(): NitroModule {
         await generateQueueTypes(queues, outputPath, queuesDir)
       }
 
-      // virtual 모듈 생성 함수
-      async function generateVirtualHandlers() {
+      // virtual plugin 생성 함수
+      async function generateVirtualPlugin() {
         const queues = await scanQueues(queuesDir)
 
         // import 문 생성
-        const imports: string[] = []
+        const imports: string[] = [
+          `import { definePlugin } from 'nitro'`,
+          `import { processQueueBatch } from 'nitro-queue/runtime'`,
+        ]
         const handlerEntries: string[] = []
 
         queues.forEach((queue, index) => {
@@ -35,20 +37,23 @@ export function initQueue(): NitroModule {
 
         return `${imports.join('\n')}
 
-export const handlers = {
+const handlers = {
 ${handlerEntries.join(',\n')}
-}`
+}
+
+export default definePlugin((nitroApp) => {
+  nitroApp.hooks.hook('cloudflare:queue', (queue) => processQueueBatch(handlers, queue))
+})
+`
       }
 
       // build:before 훅 (prepare, build 시 실행)
       nitro.hooks.hook('build:before', generateTypes)
 
-      // virtual 모듈 등록
-      const virtualContent = await generateVirtualHandlers()
-      nitro.options.virtual['#queue-handlers'] = virtualContent
-
-      // 런타임 플러그인 등록
-      nitro.options.plugins.push(fileURLToPath(new URL('./runtime/plugin', import.meta.url)))
+      // virtual plugin 등록
+      const virtualPlugin = await generateVirtualPlugin()
+      nitro.options.virtual['#internal/nitro-queue-plugin'] = virtualPlugin
+      nitro.options.plugins.push('#internal/nitro-queue-plugin')
     },
   }
 }

@@ -1,7 +1,7 @@
 import { defineQueue } from 'nitro-queue'
 
 export default defineQueue<{
-  sival: 'sex'
+  sex: 'male' | 'female'
 }>({
   run(message, queue) {
 

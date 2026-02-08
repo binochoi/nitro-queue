@@ -32,5 +32,6 @@ export default defineNitroConfig({
   },
   experimental: {
     tasks: true,
+    tsconfigPaths: true,
   },
 })
