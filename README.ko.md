@@ -29,28 +29,27 @@ nitro-queue는 wrangler로 생성한 type을 프로젝트 queue 타입에 맞게
   "scripts": {
     "prepare": "pnpm types:cloudflare && pnpm types:cloudflare",
     "types:cloudflare": "wrangler types cloudflare.d.ts --config ./.output/server/wrangler.json",
-    "types:queue": "npx nitro-queue types cloudflare.d.ts",
-  },
+    "types:queue": "npx nitro-queue types cloudflare.d.ts"
+  }
 }
-
 ```
 # How to use
 ```ts
 // queues/user/remove.ts
 export default defineQueue<{
-    userId: string,
+  userId: string
 }>({
-    run(payload) {
-        console.log(payload.userId)
-    }
+  run(payload) {
+    console.log(payload.userId)
+  }
 })
 
 // routes/publish.ts
 export default defineHandler(async (e) => {
-    e.runtime.cloudflare.env.MY_QUEUE.send({
-        type: 'user:remove',
-        payload: { userId }
-    })
+  e.runtime.cloudflare.env.MY_QUEUE.send({
+    type: 'user:remove',
+    payload: { userId }
+  })
 })
 ```
 

@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+/* eslint-disable node/prefer-global/process */
 import { readFileSync } from 'node:fs'
 import { replaceInFileSync } from 'replace-in-file'
 
@@ -16,7 +17,8 @@ if (command === 'types') {
   // 파일 존재 확인
   try {
     readFileSync(targetFile)
-  } catch {
+  }
+  catch {
     console.error(`File not found: ${targetFile}`)
     process.exit(1)
   }
@@ -25,7 +27,7 @@ if (command === 'types') {
   replaceInFileSync({
     files: targetFile,
     from: /^/,
-    to: `import type { QueueMessageBody } from './node_modules/.nitro/server/nitro-queue'\n`,
+    to: `import type { QueueMessageBody } from './node_modules/.nitro/types/nitro-queue'\n`,
   })
 
   // Queue 제네릭 교체

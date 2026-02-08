@@ -1,13 +1,10 @@
 {
   "name": "nitro-queue",
   "type": "module",
+  "version": "0.0.4",
   "private": false,
-  "version": "0.0.3",
   "description": "Queue module for Nitro",
   "license": "MIT",
-  "bin": {
-    "nitro-queue": "./dist/cli.mjs"
-  },
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -17,11 +14,14 @@
   "main": "./dist/index.mjs",
   "module": "./dist/index.mjs",
   "types": "./dist/index.d.ts",
+  "bin": {
+    "nitro-queue": "./dist/cli.mjs"
+  },
   "files": [
     "dist"
   ],
   "scripts": {
-    "prepare": "run-s prepare.*",
+    "prepare": "run-s build prepare.*",
     "prepare.playground": "cd playground && pnpm i",
     "build": "unbuild",
     "dev": "chokidar 'src/**/*' -c 'unbuild --stub'",

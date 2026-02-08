@@ -11,7 +11,7 @@ export function initQueue(): NitroModule {
       // serverDir이 false인 경우 rootDir 사용
       const serverDir = nitro.options.serverDir || nitro.options.rootDir
       const queuesDir = join(serverDir, 'queues')
-      const outputPath = join(nitro.options.rootDir, 'node_modules/.nitro/server/nitro-queue.d.ts')
+      const outputPath = join(nitro.options.rootDir, 'node_modules/.nitro/types/nitro-queue.d.ts')
 
       // 타입 생성 함수
       async function generateTypes() {
