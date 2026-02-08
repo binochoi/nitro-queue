@@ -25,7 +25,7 @@ if (command === 'types') {
   replaceInFileSync({
     files: targetFile,
     from: /^/,
-    to: `import type { QueueMessageBody } from './node_modules/.nitro/server/queue'\n`,
+    to: `import type { QueueMessageBody } from './node_modules/.nitro/server/nitro-queue'\n`,
   })
 
   // Queue 제네릭 교체
