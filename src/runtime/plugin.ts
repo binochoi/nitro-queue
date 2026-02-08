@@ -1,5 +1,5 @@
 import type { Message } from '@cloudflare/workers-types'
-import { handlers } from '#nitro-queue-handlers'
+import { handlers } from '#queue-handlers'
 
 import { definePlugin } from 'nitro'
 

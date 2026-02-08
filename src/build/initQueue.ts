@@ -1,7 +1,6 @@
 import type { NitroModule } from 'nitro/types'
-import { mkdir, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
-import { dirname, join } from 'pathe'
+import { join } from 'pathe'
 import { scanQueues } from './utils/scanner'
 import { generateQueueTypes } from './utils/typeGenerator'
 
@@ -20,8 +19,8 @@ export function initQueue(): NitroModule {
         await generateQueueTypes(queues, outputPath, queuesDir)
       }
 
-      // handlers 파일 생성 함수
-      async function generateHandlersFile() {
+      // virtual 모듈 생성 함수
+      async function generateVirtualHandlers() {
         const queues = await scanQueues(queuesDir)
 
         // import 문 생성
@@ -34,30 +33,22 @@ export function initQueue(): NitroModule {
           handlerEntries.push(`  '${queue.name}': ${varName}`)
         })
 
-        const content = `${imports.join('\n')}
+        return `${imports.join('\n')}
 
 export const handlers = {
 ${handlerEntries.join(',\n')}
 }`
-
-        // .nitro/server/nitro-queue-handlers.js에 실제 파일 생성
-        const handlersPath = join(nitro.options.rootDir, 'node_modules/.nitro/server/nitro-queue-handlers.js')
-        await mkdir(dirname(handlersPath), { recursive: true })
-        await writeFile(handlersPath, content)
-
-        return handlersPath
       }
 
       // build:before 훅 (prepare, build 시 실행)
       nitro.hooks.hook('build:before', generateTypes)
 
-      // handlers 파일 생성 및 alias 등록
-      const handlersPath = await generateHandlersFile()
-      nitro.options.alias['#nitro-queue-handlers'] = handlersPath
+      // virtual 모듈 등록
+      const virtualContent = await generateVirtualHandlers()
+      nitro.options.virtual['#queue-handlers'] = virtualContent
 
-      // 런타임 플러그인 등록 (src/runtime/plugin.ts를 Nitro가 직접 번들링)
-      const packageRoot = fileURLToPath(new URL('..', import.meta.url))
-      nitro.options.plugins.push(join(packageRoot, 'src/runtime/plugin.ts'))
+      // 런타임 플러그인 등록
+      nitro.options.plugins.push(fileURLToPath(new URL('./runtime/plugin', import.meta.url)))
     },
   }
 }

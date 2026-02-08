@@ -1,7 +1,7 @@
 {
   "name": "nitro-queue",
   "type": "module",
-  "version": "0.0.5",
+  "version": "0.0.4",
   "private": false,
   "description": "Queue module for Nitro",
   "license": "MIT",
@@ -18,8 +18,7 @@
     "nitro-queue": "./dist/cli.mjs"
   },
   "files": [
-    "dist",
-    "src/runtime"
+    "dist"
   ],
   "scripts": {
     "prepare": "run-s build prepare.*",
